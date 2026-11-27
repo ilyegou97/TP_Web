@@ -70,6 +70,8 @@ L'API est disponible sur http://127.0.0.1:8000 et la documentation interactive s
 | GET | `/pokemons` | Liste les Pokémon enregistrés dans SQLite |
 | GET | `/pokemons/{number}` | Renvoie la fiche d'un Pokémon enregistré (404 s'il est absent) |
 | GET | `/pokemons/{number}/scan` | Récupère un Pokémon sur PokéAPI et l'enregistre (jeton Bearer requis) |
+| GET | `/stats` | Découverts, restants et pourcentage de complétion |
+| GET | `/stats/types` | Nombre de Pokémon par type |
 
 ### Sécurité
 
@@ -137,6 +139,8 @@ TP_Web/
 - [x] Sécurité par jeton Bearer
 - [x] CORS et intégration avec les pages HTML
 - [x] Gestion des erreurs PokéAPI, conversion des unités, nettoyage
+- [x] 18.1 Statistique A : vue d'ensemble `/stats`
+- [x] 18.2 Statistique B : répartition par type `/stats/types`
 
 
 ## commande terminal pour push sur github

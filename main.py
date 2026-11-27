@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from core.security import verify_token
 from schemas.pokemon import Pokemon
-from services import pokemon_service
+from services import pokemon_service, stats_service
 
 
 app = FastAPI()
@@ -39,3 +39,15 @@ def get_pokemon(number: int):
 @app.get("/pokemons/{number}/scan", response_model=Pokemon, dependencies=[Depends(verify_token)])
 def scan_pokemon(number: int):
     return pokemon_service.scan_pokemon(number)
+
+
+# Route : statistiques générales du Pokédex (question 18.1)
+@app.get("/stats")
+def get_stats():
+    return stats_service.get_overview()
+
+
+# Route : nombre de Pokémon par type (question 18.2)
+@app.get("/stats/types")
+def get_stats_types():
+    return stats_service.get_types_stats()

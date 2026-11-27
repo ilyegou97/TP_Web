@@ -21,5 +21,5 @@ def get_types_stats():
 
     for pokemon in list_pokemons():              # chaque Pokémon enregistré
         for type_name in pokemon["types"]:       # chacun de ses types (1 ou 2)
-            stats[type_name] = stats[type_name] + 1   # type déjà vu : on ajoute 1
+            stats[type_name] += 1   # type déjà vu : on ajoute 1
     return stats

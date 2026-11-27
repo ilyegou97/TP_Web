@@ -46,3 +46,13 @@ def save_pokemon(pokemon):
     )
     connection.commit()
     connection.close()
+
+
+# COMPTER les Pokémon enregistrés
+def count_pokemons():
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT COUNT(*) FROM pokemon")
+    count = cursor.fetchone()[0]
+    connection.close()
+    return count
