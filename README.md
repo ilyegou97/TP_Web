@@ -73,7 +73,7 @@ L'API est disponible sur http://127.0.0.1:8000 et la documentation interactive s
 
 ```
 POKEDEX/
-├── main.py               # application FastAPI et route
+├── main.py               # application FastAPI et routes
 ├── create_database.py    # création de la base SQLite
 ├── schemas/
 │   └── pokemon.py        # modèle Pydantic Pokemon
