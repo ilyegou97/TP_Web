@@ -1,9 +1,20 @@
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from core.security import verify_token
 from schemas.pokemon import Pokemon
-from fastapi import FastAPI
 from services import pokemon_service
 
 
 app = FastAPI()
+
+# CORS : autoriser les pages HTML (autre origine) à appeler l'API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 # Route : vérifier que le serveur fonctionne
@@ -24,7 +35,7 @@ def get_pokemon(number: int):
     return pokemon_service.get_pokemon(number)
 
 
-# Route : scanner un Pokémon (le découvrir sur PokéAPI)
-@app.get("/pokemons/{number}/scan", response_model=Pokemon)
+# Route : scanner un Pokémon (le découvrir sur PokéAPI), protégée par le jeton Bearer
+@app.get("/pokemons/{number}/scan", response_model=Pokemon, dependencies=[Depends(verify_token)])
 def scan_pokemon(number: int):
     return pokemon_service.scan_pokemon(number)

@@ -67,17 +67,58 @@ L'API est disponible sur http://127.0.0.1:8000 et la documentation interactive s
 | Méthode | Route | Description |
 |---|---|---|
 | GET | `/health` | Vérifie que le serveur fonctionne |
-| GET | `/pokemons/{number}` | Renvoie la fiche d'un Pokémon |
+| GET | `/pokemons` | Liste les Pokémon enregistrés dans SQLite |
+| GET | `/pokemons/{number}` | Renvoie la fiche d'un Pokémon enregistré (404 s'il est absent) |
+| GET | `/pokemons/{number}/scan` | Récupère un Pokémon sur PokéAPI et l'enregistre (jeton Bearer requis) |
+
+### Sécurité
+
+La route de scan exige l'en-tête :
+
+```
+Authorization: Bearer ENSEA2026
+```
+
+Sans jeton ou avec un jeton invalide, l'API répond `401 Unauthorized`. Dans `/docs`, cliquer sur **Authorize** et saisir `ENSEA2026`.
+
+### Codes de retour du scan
+
+| Code | Cas |
+|---|---|
+| 200 | Pokémon scanné et enregistré |
+| 401 | Jeton absent ou invalide |
+| 404 | Numéro hors 1–151, inexistant, ou Pokémon déjà enregistré |
+| 503 | PokéAPI injoignable ou en erreur |
+
+### Unités
+
+`height` est en centimètres et `weight` en grammes (PokéAPI renvoie des décimètres et des hectogrammes, convertis au scan).
+
+## Pages HTML
+
+Les pages `pokedex.html` et `pokemon_detail.html` sont fournies (non versionnées). Les placer dans un même dossier, lancer l'API, puis ouvrir `pokedex.html` dans le navigateur. Le CORS est ouvert à toutes les origines.
 
 ## Structure du projet
 
 ```
-POKEDEX/
-├── main.py               # application FastAPI et routes
-├── create_database.py    # création de la base SQLite
+TP_Web/
+├── main.py                          # application FastAPI, CORS et routes
+├── create_database.py               # création de la base SQLite
+├── core/
+│   └── security.py                  # vérification du jeton Bearer
 ├── schemas/
-│   └── pokemon.py        # modèle Pydantic Pokemon
-└── requirements.txt      # dépendances
+│   ├── pokemon.py                   # modèle Pydantic Pokemon
+│   └── pokemon_type.py              # modèle Pydantic PokemonType
+├── services/
+│   └── pokemon_service.py           # logique métier (scan, consultation, liste)
+├── repositories/
+│   ├── pokemon_repository.py        # requêtes SQL sur les Pokémon
+│   └── pokemon_type_repository.py   # cache des types en SQL
+├── clients/
+│   └── pokeapi.py                   # appels HTTP à PokéAPI
+├── db/
+│   └── database.py                  # connexion SQLite
+└── requirements.txt                 # dépendances
 ```
 
 
@@ -90,11 +131,12 @@ POKEDEX/
 - [x] Repository — commit `d6f9f12`
 - [x] Route de scan `/pokemons/{number}/scan` — commit `d6f9f12`
 - [x] Nom français — commit `832a1b9`
-- [x] Types traduits et évolution précédente
-- [x] Cache des types
-- [x] Route de liste `/pokemons`
-- [ ] Sécurité par jeton Bearer
-- [ ] CORS et intégration avec les pages HTML
+- [x] Types traduits et évolution précédente — commit `83c4320`
+- [x] Cache des types — commit `83c4320`
+- [x] Route de liste `/pokemons` — commit `83c4320`
+- [x] Sécurité par jeton Bearer
+- [x] CORS et intégration avec les pages HTML
+- [x] Gestion des erreurs PokéAPI, conversion des unités, nettoyage
 
 
 ## commande terminal pour push sur github

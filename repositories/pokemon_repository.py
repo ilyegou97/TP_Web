@@ -18,7 +18,8 @@ def get_all_pokemons():
     connection = get_connection()
     cursor = connection.cursor()
     cursor.execute("SELECT * FROM pokemon ORDER BY number")
-    pokemons = cursor.fetchall()  
+    pokemons = cursor.fetchall()
+    connection.close()
     return pokemons
 
 
