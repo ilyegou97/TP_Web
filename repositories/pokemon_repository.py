@@ -56,3 +56,33 @@ def count_pokemons():
     count = cursor.fetchone()[0]
     connection.close()
     return count
+
+
+# RECORD : le Pokémon le plus grand (None si la base est vide)
+def get_tallest():
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT number, name_fr, height FROM pokemon ORDER BY height DESC LIMIT 1")
+    pokemon = cursor.fetchone()
+    connection.close()
+    return pokemon
+
+
+# RECORD : le Pokémon le plus lourd
+def get_heaviest():
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT number, name_fr, weight FROM pokemon ORDER BY weight DESC LIMIT 1")
+    pokemon = cursor.fetchone()
+    connection.close()
+    return pokemon
+
+
+# RECORD : le Pokémon avec le plus grand numéro
+def get_highest_number():
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute("SELECT number, name_fr FROM pokemon ORDER BY number DESC LIMIT 1")
+    pokemon = cursor.fetchone()
+    connection.close()
+    return pokemon

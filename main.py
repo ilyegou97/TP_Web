@@ -51,3 +51,9 @@ def get_stats():
 @app.get("/stats/types")
 def get_stats_types():
     return stats_service.get_types_stats()
+
+
+# Route : records du Pokédex (question 18.3)
+@app.get("/stats/records")
+def get_stats_records():
+    return stats_service.get_records()

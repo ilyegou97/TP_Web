@@ -72,6 +72,7 @@ L'API est disponible sur http://127.0.0.1:8000 et la documentation interactive s
 | GET | `/pokemons/{number}/scan` | Récupère un Pokémon sur PokéAPI et l'enregistre (jeton Bearer requis) |
 | GET | `/stats` | Découverts, restants et pourcentage de complétion |
 | GET | `/stats/types` | Nombre de Pokémon par type |
+| GET | `/stats/records` | Le plus grand, le plus lourd et le plus grand numéro |
 
 ### Sécurité
 
@@ -141,6 +142,7 @@ TP_Web/
 - [x] Gestion des erreurs PokéAPI, conversion des unités, nettoyage
 - [x] 18.1 Statistique A : vue d'ensemble `/stats`
 - [x] 18.2 Statistique B : répartition par type `/stats/types`
+- [x] 18.3 Statistique C : records `/stats/records`
 
 
 ## commande terminal pour push sur github

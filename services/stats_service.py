@@ -1,4 +1,4 @@
-from repositories.pokemon_repository import count_pokemons
+from repositories.pokemon_repository import count_pokemons, get_tallest, get_heaviest, get_highest_number
 from services.pokemon_service import list_pokemons
 from collections import defaultdict
 
@@ -23,3 +23,19 @@ def get_types_stats():
         for type_name in pokemon["types"]:       # chacun de ses types (1 ou 2)
             stats[type_name] += 1   # type déjà vu : on ajoute 1
     return stats
+
+
+# Transformer une ligne SQLite en dictionnaire (None si la base est vide)
+def to_dict(row):
+    if row is None:
+        return None
+    return dict(row)
+
+
+# Statistique C : records du Pokédex (calculés en SQL dans le repository)
+def get_records():
+    return {
+        "tallest": to_dict(get_tallest()),
+        "heaviest": to_dict(get_heaviest()),
+        "highest_number": to_dict(get_highest_number()),
+    }
