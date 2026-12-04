@@ -12,6 +12,9 @@ Les Pokémon ne sont pas tous téléchargés au départ : un Pokémon est récup
 - FastAPI
 - Pydantic
 - SQLite
+- requests
+- PokéAPI
+
 
 ## Installation
 
