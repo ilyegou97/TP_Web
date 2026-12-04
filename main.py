@@ -1,9 +1,10 @@
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from typing import Optional
 from core.security import verify_token
 from schemas.pokemon import Pokemon
 from services import pokemon_service, stats_service
+
 
 
 app = FastAPI()
@@ -57,3 +58,16 @@ def get_stats_types():
 @app.get("/stats/records")
 def get_stats_records():
     return stats_service.get_records()
+
+
+@app.get("/search")
+def search_pokemons(type: Optional[str] = None, 
+                    min_height: Optional[int] = None, 
+                    max_height: Optional[int] = None, 
+                    min_weight: Optional[int] = None, 
+                    max_weight: Optional[int] = None,
+                    name: Optional[str] = None):
+        
+    found=pokemon_service.search(name, type, min_height, max_height, min_weight, max_weight)
+    breakpoint()
+    return found

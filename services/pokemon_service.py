@@ -116,3 +116,8 @@ def fetch_pokemon(number):
         "evolves_from_number": evolves_from_number,
         "evolves_from_name": evolves_from_name,
     }
+
+from repositories import pokemon_repository
+
+
+search = pokemon_repository.search_pokemons

@@ -86,3 +86,44 @@ def get_highest_number():
     pokemon = cursor.fetchone()
     connection.close()
     return pokemon
+
+
+# RECHERCHER des Pokémon selon plusieurs critères (tous facultatifs)
+def search_pokemons(name, type, min_height, max_height, min_weight, max_weight):
+    query = "SELECT * FROM pokemon WHERE 1 = 1"
+    params = []                                    
+
+    if name is not None:
+        query += " AND name_fr LIKE ?"
+        params.append(f"%{name}%")
+
+    if type is not None:
+        query += " AND types LIKE ?"
+        params.append(f"%{type}%")
+
+    if min_height is not None:
+        query += " AND height >= ?"         
+        params.append(f"{min_height}")      
+
+    # 4. taille maximum
+    # À TOI
+
+    # 5. poids minimum (en kg → grammes)
+    # À TOI
+
+    # 6. poids maximum (en kg → grammes)
+    # À TOI
+
+    query += " ORDER BY number"   # résultats dans l'ordre du Pokédex
+
+    print("REQUÊTE :", query)
+    print("VALEURS :", params)
+
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(query, params)
+    pokemons = cursor.fetchall()   # fetchall : plusieurs lignes (fetchone n'en donne qu'une)
+    connection.close()
+    print("NOMBRE DE RÉSULTATS :", len(pokemons))
+    return pokemons
+
