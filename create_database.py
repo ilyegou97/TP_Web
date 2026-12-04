@@ -25,6 +25,18 @@ cursor.execute("""
     )
 """)
 
+# Relations d'évolution (question 20) : "from_number évolue en to_number".
+# Les deux Pokémon peuvent ne pas encore être enregistrés dans la table pokemon.
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS evolutions (
+        from_number INTEGER NOT NULL,
+        from_name TEXT NOT NULL,
+        to_number INTEGER NOT NULL,
+        to_name TEXT NOT NULL,
+        PRIMARY KEY (from_number, to_number)
+    )
+""")
+
 connection.commit()
 connection.close()
 

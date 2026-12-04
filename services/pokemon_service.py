@@ -2,13 +2,24 @@ import json
 
 from fastapi import HTTPException
 
-from clients.pokeapi import PokeApiError, get_pokemon_from_api, get_species_from_api, get_type_from_api
-from repositories.pokemon_repository import get_all_pokemons, get_pokemon_by_number, save_pokemon
+from clients.pokeapi import (
+    PokeApiError,
+    get_evolution_chain_from_api,
+    get_pokemon_from_api,
+    get_species_from_api,
+    get_type_from_api,
+)
+from repositories.evolution_repository import save_evolutions
+from repositories.pokemon_repository import get_all_pokemons, get_pokemon_by_number, save_pokemon, search_pokemons
 from repositories.pokemon_type_repository import get_type_by_name, save_type
 from schemas.pokemon_type import PokemonType
-from repositories.pokemon_repository import get_all_pokemons, get_pokemon_by_number, save_pokemon, search_pokemons
 
 GEN1_MAX = 151   # le Pokédex se limite à la première génération
+
+
+# Extraire le numéro d'une URL PokéAPI : ".../pokemon-species/25/" -> 25
+def number_from_url(url):
+    return int(url.rstrip("/").split("/")[-1])
 
 
 # Chercher le nom français dans un tableau "names" de PokéAPI (secours : valeur par défaut)
@@ -71,16 +82,53 @@ def scan_pokemon(number):
             detail={"message": "Pokémon déjà enregistré", "pokemon": row_to_pokemon(row)},
         )
 
+    # Tous les appels PokéAPI sont faits AVANT d'écrire en base :
+    # si PokéAPI tombe en cours de route, rien n'est enregistré à moitié
     try:
-        pokemon = fetch_pokemon(number)
+        pokemon, evolutions = fetch_pokemon(number)
     except PokeApiError as error:
         raise HTTPException(status_code=503, detail=str(error))
 
     save_pokemon(pokemon)
+    save_evolutions(evolutions)   # question 20 : la chaîne complète, même les Pokémon non découverts
     return pokemon
 
 
+# Question 20 : récupérer toute la chaîne d'évolution et la transformer en relations
+# Exemple Bulbizarre : [{1 -> 2}, {2 -> 3}]   Évoli : [{133 -> 134}, {133 -> 135}, {133 -> 136}, ...]
+def fetch_evolutions(species):
+    if species is None or species["evolution_chain"] is None:
+        return []
+
+    chain = get_evolution_chain_from_api(species["evolution_chain"]["url"])
+    if chain is None:
+        return []
+
+    evolutions = []
+
+    # La chaîne est un arbre : chaque maillon a une espèce et une liste "evolves_to"
+    def explore(link):
+        parent = link["species"]
+        for child_link in link["evolves_to"]:
+            child = child_link["species"]
+            from_number = number_from_url(parent["url"])
+            to_number = number_from_url(child["url"])
+            # Le Pokédex se limite à la Gen 1 (ex. Pichu #172 -> Pikachu #25 est ignoré)
+            if from_number <= GEN1_MAX and to_number <= GEN1_MAX:
+                evolutions.append({
+                    "from_number": from_number,
+                    "from_name": parent["name"],
+                    "to_number": to_number,
+                    "to_name": child["name"],
+                })
+            explore(child_link)   # on descend au maillon suivant
+
+    explore(chain["chain"])
+    return evolutions
+
+
 # Récupérer les données sur PokéAPI et les normaliser au format de l'application
+# Renvoie le Pokémon et les relations de sa chaîne d'évolution
 def fetch_pokemon(number):
     data = get_pokemon_from_api(number)
     if data is None:
@@ -98,7 +146,7 @@ def fetch_pokemon(number):
     evolves_from_name = None
     if species is not None and species["evolves_from_species"] is not None:
         parent = species["evolves_from_species"]
-        parent_number = int(parent["url"].rstrip("/").split("/")[-1])   # ".../pokemon-species/25/" -> 25
+        parent_number = number_from_url(parent["url"])
         if parent_number <= GEN1_MAX:
             evolves_from_number = parent_number
             evolves_from_name = parent["name"]
@@ -106,7 +154,9 @@ def fetch_pokemon(number):
     # Types traduits en français grâce au cache
     types = [get_type(t["type"]["name"]).name_fr for t in data["types"]]
 
-    return {
+    evolutions = fetch_evolutions(species)
+
+    pokemon = {
         "number": data["id"],
         "name": data["name"],
         "name_fr": name_fr,
@@ -117,6 +167,7 @@ def fetch_pokemon(number):
         "evolves_from_number": evolves_from_number,
         "evolves_from_name": evolves_from_name,
     }
+    return pokemon, evolutions
 
 #search = pokemon_repository.search_pokemons
 

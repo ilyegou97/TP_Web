@@ -35,6 +35,11 @@ def get_species_from_api(number):
     return _get_json(f"{BASE_URL}/pokemon-species/{number}")
 
 
+# Récupérer une chaîne d'évolution complète (URL donnée par l'espèce)
+def get_evolution_chain_from_api(url):
+    return _get_json(url)
+
+
 # Récupérer un type sur PokéAPI
 def get_type_from_api(name):
     return _get_json(f"{BASE_URL}/type/{name}")
