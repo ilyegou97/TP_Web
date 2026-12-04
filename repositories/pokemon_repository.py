@@ -91,7 +91,7 @@ def get_highest_number():
 # RECHERCHER des Pokémon selon plusieurs critères (tous facultatifs)
 def search_pokemons(name, type, min_height, max_height, min_weight, max_weight):
     query = "SELECT * FROM pokemon WHERE 1 = 1"
-    params = []                                    
+    params = []
 
     if name is not None:
         query += " AND name_fr LIKE ?"
@@ -99,20 +99,23 @@ def search_pokemons(name, type, min_height, max_height, min_weight, max_weight):
 
     if type is not None:
         query += " AND types LIKE ?"
-        params.append(f"%{type}%")
+        params.append(f'%"{type}"%')
 
     if min_height is not None:
-        query += " AND height >= ?"         
-        params.append(f"{min_height}")      
+        query += " AND height >= ?"
+        params.append(min_height)
 
-    # 4. taille maximum
-    # À TOI
+    if max_height is not None:
+        query += " AND height <= ?"
+        params.append(max_height)
 
-    # 5. poids minimum (en kg → grammes)
-    # À TOI
+    if min_weight is not None:
+        query += " AND weight >= ?"
+        params.append(min_weight * 1000)
 
-    # 6. poids maximum (en kg → grammes)
-    # À TOI
+    if max_weight is not None:
+        query += " AND weight <= ?"
+        params.append(max_weight * 1000)
 
     query += " ORDER BY number"   # résultats dans l'ordre du Pokédex
 

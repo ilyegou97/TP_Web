@@ -6,6 +6,7 @@ from clients.pokeapi import PokeApiError, get_pokemon_from_api, get_species_from
 from repositories.pokemon_repository import get_all_pokemons, get_pokemon_by_number, save_pokemon
 from repositories.pokemon_type_repository import get_type_by_name, save_type
 from schemas.pokemon_type import PokemonType
+from repositories.pokemon_repository import get_all_pokemons, get_pokemon_by_number, save_pokemon, search_pokemons
 
 GEN1_MAX = 151   # le Pokédex se limite à la première génération
 
@@ -117,7 +118,21 @@ def fetch_pokemon(number):
         "evolves_from_name": evolves_from_name,
     }
 
-from repositories import pokemon_repository
+#search = pokemon_repository.search_pokemons
 
+# Rechercher des Pokémon enregistrés selon plusieurs critères
+def search(name, type, min_height, max_height, min_weight, max_weight):
+    rows = search_pokemons(name, type, min_height, max_height, min_weight, max_weight)
 
-search = pokemon_repository.search_pokemons
+    results = []
+    for row in rows:
+        pokemon = row_to_pokemon(row)    # ligne SQLite → dictionnaire (types en liste)
+        results.append({                 # on garde seulement les 5 champs demandés
+            "number": pokemon["number"],
+            "name_fr": pokemon["name_fr"],
+            "types": pokemon["types"],
+            "height": pokemon["height"],
+            "weight": pokemon["weight"],
+        })
+
+    return {"count": len(results), "results": results}

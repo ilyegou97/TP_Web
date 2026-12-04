@@ -64,10 +64,9 @@ def get_stats_records():
 def search_pokemons(type: Optional[str] = None, 
                     min_height: Optional[int] = None, 
                     max_height: Optional[int] = None, 
-                    min_weight: Optional[int] = None, 
-                    max_weight: Optional[int] = None,
+                    min_weight: Optional[float] = None, 
+                    max_weight: Optional[float] = None,
                     name: Optional[str] = None):
         
     found=pokemon_service.search(name, type, min_height, max_height, min_weight, max_weight)
-    breakpoint()
     return found
