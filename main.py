@@ -2,6 +2,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Optional
 from core.security import verify_token
+from schemas.evolution import EvolutionChain
 from schemas.pokemon import Pokemon
 from services import pokemon_service, stats_service
 
@@ -40,6 +41,12 @@ def get_pokemon(number: int):
 @app.get("/pokemons/{number}/scan", response_model=Pokemon, dependencies=[Depends(verify_token)])
 def scan_pokemon(number: int):
     return pokemon_service.scan_pokemon(number)
+
+
+# Route : chaîne d'évolution complète d'un Pokémon (question 20)
+@app.get("/pokemons/{number}/evolutions", response_model=EvolutionChain)
+def get_evolutions(number: int):
+    return pokemon_service.get_evolution_chain(number)
 
 
 # Route : statistiques générales du Pokédex (question 18.1)

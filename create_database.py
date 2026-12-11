@@ -25,17 +25,20 @@ cursor.execute("""
     )
 """)
 
-# Relations d'évolution (question 20) : "from_number évolue en to_number".
+# Question 20.1 : table pivot des évolutions. Une ligne = "from_number évolue en to_number".
+#   Bulbizarre : (1, 2) et (2, 3)          Évoli : (133, 134), (133, 135), (133, 136)
 # Les deux Pokémon peuvent ne pas encore être enregistrés dans la table pokemon.
+# UNIQUE : SQLite refuse d'enregistrer deux fois la même relation (pas de doublon).
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS evolutions (
+    CREATE TABLE IF NOT EXISTS pokemon_evolutions (
         from_number INTEGER NOT NULL,
-        from_name TEXT NOT NULL,
         to_number INTEGER NOT NULL,
-        to_name TEXT NOT NULL,
-        PRIMARY KEY (from_number, to_number)
+        UNIQUE (from_number, to_number)
     )
 """)
+
+# Ancienne version de la table (nom "evolutions", 4 colonnes) : remplacée par pokemon_evolutions
+cursor.execute("DROP TABLE IF EXISTS evolutions")
 
 connection.commit()
 connection.close()

@@ -9,7 +9,7 @@ from clients.pokeapi import (
     get_species_from_api,
     get_type_from_api,
 )
-from repositories.evolution_repository import save_evolutions
+from repositories.evolution_repository import get_evolution_to, get_evolutions_from, save_evolutions
 from repositories.pokemon_repository import get_all_pokemons, get_pokemon_by_number, save_pokemon, search_pokemons
 from repositories.pokemon_type_repository import get_type_by_name, save_type
 from schemas.pokemon_type import PokemonType
@@ -95,7 +95,6 @@ def scan_pokemon(number):
 
 
 # Question 20 : récupérer toute la chaîne d'évolution et la transformer en relations
-# Exemple Bulbizarre : [{1 -> 2}, {2 -> 3}]   Évoli : [{133 -> 134}, {133 -> 135}, {133 -> 136}, ...]
 def fetch_evolutions(species):
     if species is None or species["evolution_chain"] is None:
         return []
@@ -108,23 +107,78 @@ def fetch_evolutions(species):
 
     # La chaîne est un arbre : chaque maillon a une espèce et une liste "evolves_to"
     def explore(link):
-        parent = link["species"]
+        from_number = number_from_url(link["species"]["url"])
         for child_link in link["evolves_to"]:
-            child = child_link["species"]
-            from_number = number_from_url(parent["url"])
-            to_number = number_from_url(child["url"])
+            to_number = number_from_url(child_link["species"]["url"])
             # Le Pokédex se limite à la Gen 1 (ex. Pichu #172 -> Pikachu #25 est ignoré)
             if from_number <= GEN1_MAX and to_number <= GEN1_MAX:
-                evolutions.append({
-                    "from_number": from_number,
-                    "from_name": parent["name"],
-                    "to_number": to_number,
-                    "to_name": child["name"],
-                })
+                evolutions.append({"from_number": from_number, "to_number": to_number})
             explore(child_link)   # on descend au maillon suivant
 
     explore(chain["chain"])
     return evolutions
+
+
+# Question 20 : décrire un Pokémon de la chaîne (découvert = présent dans la table pokemon)
+def evolution_step(number):
+    row = get_pokemon_by_number(number)
+    return {
+        "number": number,
+        "name_fr": row["name_fr"] if row is not None else None,
+        "discovered": row is not None,
+    }
+
+
+# Question 20 : toutes les flèches qui partent de "start", étage par étage
+# Évoli -> [133->134, 133->135, 133->136]   Carapuce -> [7->8, 8->9]
+def links_below(start):
+    links = []
+    to_visit = [start]
+    while to_visit:
+        current = to_visit.pop(0)
+        for row in get_evolutions_from(current):
+            links.append(dict(row))
+            to_visit.append(row["to_number"])   # on descendra aussi sous cette évolution
+    return links
+
+
+# Question 20 : explorer la chaîne d'évolution d'un Pokémon depuis la table pokemon_evolutions
+def get_evolution_chain(number):
+    # 0. Pokémon scanné AVANT la question 20 : sa chaîne n'a jamais été enregistrée,
+    #    on va la chercher sur PokéAPI maintenant (une seule fois, ensuite elle est enregistrée)
+    already_scanned = get_pokemon_by_number(number) is not None
+    chain_missing = get_evolution_to(number) is None and not get_evolutions_from(number)
+    if already_scanned and chain_missing:
+        try:
+            save_evolutions(fetch_evolutions(get_species_from_api(number)))
+        except PokeApiError as error:
+            raise HTTPException(status_code=503, detail=str(error))
+
+    # 1. Remonter jusqu'au premier de la famille : Tortank -> Carabaffe -> Carapuce
+    previous = []
+    first = number
+    row = get_evolution_to(first)
+    while row is not None:
+        previous.insert(0, evolution_step(row["from_number"]))   # le plus ancien en premier
+        first = row["from_number"]
+        row = get_evolution_to(first)
+
+    # 2. Toute la famille, depuis le premier
+    chain = links_below(first)
+
+    # 3. Les évolutions futures : seulement ce qui est sous le Pokémon demandé
+    next_evolutions = [evolution_step(link["to_number"]) for link in links_below(number)]
+
+    # Inconnu partout : ni scanné, ni présent dans une chaîne déjà enregistrée
+    if not chain and get_pokemon_by_number(number) is None:
+        raise HTTPException(status_code=404, detail="Pokémon inconnu : aucune chaîne d'évolution enregistrée")
+
+    return {
+        "number": number,
+        "previous_evolutions": previous,
+        "next_evolutions": next_evolutions,
+        "chain": chain,
+    }
 
 
 # Récupérer les données sur PokéAPI et les normaliser au format de l'application
