@@ -119,66 +119,34 @@ def fetch_evolutions(species):
     return evolutions
 
 
-# Question 20 : décrire un Pokémon de la chaîne (découvert = présent dans la table pokemon)
-def evolution_step(number):
-    row = get_pokemon_by_number(number)
+# Question 20.3 : construire l'arbre d'évolution à partir d'un Pokémon (fonction récursive)
+#   { "number": 1, "name": "Bulbizarre", "evolutions": [ { "number": 2, ..., "evolutions": [...] } ] }
+def evolution_node(number):
+    row = get_pokemon_by_number(number)   # présent localement ? -> nom français, sinon "?"
     return {
         "number": number,
-        "name_fr": row["name_fr"] if row is not None else None,
-        "discovered": row is not None,
+        "name": row["name_fr"] if row is not None else "?",
+        # chaque évolution directe devient à son tour un nœud, avec ses propres évolutions
+        "evolutions": [evolution_node(child["to_number"]) for child in get_evolutions_from(number)],
     }
 
 
-# Question 20 : toutes les flèches qui partent de "start", étage par étage
-# Évoli -> [133->134, 133->135, 133->136]   Carapuce -> [7->8, 8->9]
-def links_below(start):
-    links = []
-    to_visit = [start]
-    while to_visit:
-        current = to_visit.pop(0)
-        for row in get_evolutions_from(current):
-            links.append(dict(row))
-            to_visit.append(row["to_number"])   # on descendra aussi sous cette évolution
-    return links
-
-
-# Question 20 : explorer la chaîne d'évolution d'un Pokémon depuis la table pokemon_evolutions
+# Question 20.3 : chaîne d'évolution complète d'un Pokémon, lue UNIQUEMENT dans SQLite
 def get_evolution_chain(number):
-    # 0. Pokémon scanné AVANT la question 20 : sa chaîne n'a jamais été enregistrée,
-    #    on va la chercher sur PokéAPI maintenant (une seule fois, ensuite elle est enregistrée)
-    already_scanned = get_pokemon_by_number(number) is not None
-    chain_missing = get_evolution_to(number) is None and not get_evolutions_from(number)
-    if already_scanned and chain_missing:
-        try:
-            save_evolutions(fetch_evolutions(get_species_from_api(number)))
-        except PokeApiError as error:
-            raise HTTPException(status_code=503, detail=str(error))
+    # 1. Le Pokémon demandé doit exister localement
+    if get_pokemon_by_number(number) is None:
+        raise HTTPException(status_code=404, detail="Pokémon non enregistré")
 
-    # 1. Remonter jusqu'au premier de la famille : Tortank -> Carabaffe -> Carapuce
-    previous = []
+    # 2. Remonter jusqu'à la forme de base : Florizarre (3) -> Herbizarre (2) -> Bulbizarre (1)
+    #    Ainsi Bulbizarre, Herbizarre et Florizarre renvoient la même chaîne
     first = number
-    row = get_evolution_to(first)
-    while row is not None:
-        previous.insert(0, evolution_step(row["from_number"]))   # le plus ancien en premier
-        first = row["from_number"]
-        row = get_evolution_to(first)
+    parent = get_evolution_to(first)
+    while parent is not None:
+        first = parent["from_number"]
+        parent = get_evolution_to(first)
 
-    # 2. Toute la famille, depuis le premier
-    chain = links_below(first)
-
-    # 3. Les évolutions futures : seulement ce qui est sous le Pokémon demandé
-    next_evolutions = [evolution_step(link["to_number"]) for link in links_below(number)]
-
-    # Inconnu partout : ni scanné, ni présent dans une chaîne déjà enregistrée
-    if not chain and get_pokemon_by_number(number) is None:
-        raise HTTPException(status_code=404, detail="Pokémon inconnu : aucune chaîne d'évolution enregistrée")
-
-    return {
-        "number": number,
-        "previous_evolutions": previous,
-        "next_evolutions": next_evolutions,
-        "chain": chain,
-    }
+    # 3. Redescendre depuis la forme de base en construisant l'arbre
+    return evolution_node(first)
 
 
 # Récupérer les données sur PokéAPI et les normaliser au format de l'application
