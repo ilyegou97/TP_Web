@@ -34,3 +34,4 @@ def save_pokemon_attack(pokemon_id, attack_id):
     )
     connection.commit()
     connection.close()
+

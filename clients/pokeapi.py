@@ -63,3 +63,7 @@ def get_french_name(names, default):
         if n["language"]["name"] == "fr":
             return n["name"]
     return default
+
+# Récupérer une Pokéball sur PokéAPI (URL donnée dans "held_items" du Pokémon)
+def get_pokeball_from_api(name):
+    return _get_json(f"{BASE_URL}/item/{name}")
