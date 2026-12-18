@@ -76,6 +76,7 @@ L'API est disponible sur http://127.0.0.1:8000 et la documentation interactive s
 | GET | `/stats` | Découverts, restants et pourcentage de complétion |
 | GET | `/stats/types` | Nombre de Pokémon par type |
 | GET | `/stats/records` | Le plus grand, le plus lourd et le plus grand numéro |
+| GET | `/balls/scan` | Récupère les Balls de Rouge/Bleu sur PokéAPI et les enregistre |
 
 ### Sécurité
 
@@ -113,21 +114,24 @@ TP_Web/
 ├── fill_evolutions.py               # remplit les évolutions des Pokémon déjà scannés
 ├── routers/
 │   ├── pokemons.py                  # routes /pokemons, scan, évolutions, /search
-│   └── stats.py                     # routes /stats
+│   ├── stats.py                     # routes /stats
+│   └── balls.py                     # route /balls/scan
 ├── core/
 │   ├── config.py                    # réglages communs (fichier SQLite, limite Gen 1)
 │   └── security.py                  # vérification du jeton Bearer
 ├── schemas/
 │   ├── pokemon.py                   # modèle Pydantic Pokemon
 │   ├── pokemon_type.py              # modèle Pydantic PokemonType
-│   └── evolution.py                 # modèle Pydantic EvolutionNode (arbre)
+│   ├── evolution.py                 # modèle Pydantic EvolutionNode (arbre)
+│   └── ball.py                      # modèle Pydantic Ball
 ├── services/
 │   ├── pokemon_service.py           # scan, consultation, liste, recherche
 │   ├── type_service.py              # traduction des types (cache)
 │   ├── evolution_service.py         # chaîne d'évolution
 │   ├── attack_service.py            # attaques d'un Pokémon
+│   ├── pokeball_service.py          # scan des Balls
 │   └── stats_service.py             # statistiques
-├── repositories/                    # requêtes SQL (pokemon, types, évolutions, attaques)
+├── repositories/                    # requêtes SQL (pokemon, types, évolutions, attaques, balls)
 ├── clients/
 │   └── pokeapi.py                   # appels HTTP à PokéAPI + petits outils de lecture
 ├── db/
@@ -160,6 +164,7 @@ TP_Web/
 - [x] 20.3 Route `/pokemons/{number}/evolutions` — commit `11e4110`
 - [x] Réorganisation : routes dans `routers/`, réglages dans `core/config.py`, services séparés (types, évolutions)
 - [x] 21.2 Tables `attacks` et `pokemon_attacks`, attaques enregistrées au scan
+- [x] 22.1 Route `/balls/scan` : Balls de Rouge/Bleu (catégorie `standard-balls`, filtre génération I, prix `red-blue`)
 
 
 ## commande terminal pour push sur github

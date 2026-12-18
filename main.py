@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import pokemons, stats
+from routers import balls, pokemons, stats
 
 app = FastAPI()
 
@@ -16,6 +16,7 @@ app.add_middleware(
 # Les routes sont rangées par thème dans le dossier routers/
 app.include_router(pokemons.router)
 app.include_router(stats.router)
+app.include_router(balls.router)
 
 
 # Route : vérifier que le serveur fonctionne

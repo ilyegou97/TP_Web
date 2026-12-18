@@ -62,12 +62,9 @@ cursor.execute("""
     )
 """)
 
-
-print("Base de données créée avec succès.")
-
-# Question 22 : table des Pokéballs
+# Question 22.1 : table des Balls de première génération
 cursor.execute("""
-    CREATE TABLE IF NOT EXISTS balls(
+    CREATE TABLE IF NOT EXISTS balls (
         id INTEGER PRIMARY KEY,
         name TEXT NOT NULL,
         name_fr TEXT NOT NULL,
@@ -78,3 +75,5 @@ cursor.execute("""
 
 connection.commit()
 connection.close()
+
+print("Base de données créée avec succès.")

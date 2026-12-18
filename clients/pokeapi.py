@@ -50,6 +50,17 @@ def get_attack_from_api(url):
     return _get_json(url)
 
 
+# Question 22.1 : récupérer la catégorie "standard-balls" (elle liste toutes les Balls)
+# On la trouve dans la réponse de /item/poke-ball, champ "category"
+def get_ball_category_from_api():
+    return _get_json(f"{BASE_URL}/item-category/standard-balls")
+
+
+# Question 22.1 : récupérer le détail d'une Ball (URL donnée par la catégorie)
+def get_ball_from_api(url):
+    return _get_json(url)
+
+
 # --- Petits outils pour lire les réponses de PokéAPI ---
 
 # Extraire le numéro d'une URL PokéAPI : ".../pokemon-species/25/" -> 25
@@ -63,7 +74,3 @@ def get_french_name(names, default):
         if n["language"]["name"] == "fr":
             return n["name"]
     return default
-
-# Récupérer une Pokéball sur PokéAPI (URL donnée dans "held_items" du Pokémon)
-def get_pokeball_from_api(name):
-    return _get_json(f"{BASE_URL}/item/{name}")
