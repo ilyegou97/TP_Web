@@ -43,3 +43,23 @@ def get_evolution_chain_from_api(url):
 # Récupérer un type sur PokéAPI
 def get_type_from_api(name):
     return _get_json(f"{BASE_URL}/type/{name}")
+
+
+# Question 21.2 : récupérer une attaque (URL donnée dans "moves" du Pokémon)
+def get_attack_from_api(url):
+    return _get_json(url)
+
+
+# --- Petits outils pour lire les réponses de PokéAPI ---
+
+# Extraire le numéro d'une URL PokéAPI : ".../pokemon-species/25/" -> 25
+def number_from_url(url):
+    return int(url.rstrip("/").split("/")[-1])
+
+
+# Chercher le nom français dans un tableau "names" de PokéAPI (secours : valeur par défaut)
+def get_french_name(names, default):
+    for n in names:
+        if n["language"]["name"] == "fr":
+            return n["name"]
+    return default

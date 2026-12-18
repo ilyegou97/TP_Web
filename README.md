@@ -71,6 +71,8 @@ L'API est disponible sur http://127.0.0.1:8000 et la documentation interactive s
 | GET | `/pokemons` | Liste les Pokémon enregistrés dans SQLite |
 | GET | `/pokemons/{number}` | Renvoie la fiche d'un Pokémon enregistré (404 s'il est absent) |
 | GET | `/pokemons/{number}/scan` | Récupère un Pokémon sur PokéAPI et l'enregistre (jeton Bearer requis) |
+| GET | `/pokemons/{number}/evolutions` | Chaîne d'évolution complète sous forme d'arbre (404 si absent) |
+| GET | `/search` | Recherche par nom, type, taille et poids (paramètres optionnels) |
 | GET | `/stats` | Découverts, restants et pourcentage de complétion |
 | GET | `/stats/types` | Nombre de Pokémon par type |
 | GET | `/stats/records` | Le plus grand, le plus lourd et le plus grand numéro |
@@ -106,20 +108,28 @@ Les pages `pokedex.html` et `pokemon_detail.html` sont fournies (non versionnée
 
 ```
 TP_Web/
-├── main.py                          # application FastAPI, CORS et routes
+├── main.py                          # application FastAPI, CORS, /health et branchement des routers
 ├── create_database.py               # création de la base SQLite
+├── fill_evolutions.py               # remplit les évolutions des Pokémon déjà scannés
+├── routers/
+│   ├── pokemons.py                  # routes /pokemons, scan, évolutions, /search
+│   └── stats.py                     # routes /stats
 ├── core/
+│   ├── config.py                    # réglages communs (fichier SQLite, limite Gen 1)
 │   └── security.py                  # vérification du jeton Bearer
 ├── schemas/
 │   ├── pokemon.py                   # modèle Pydantic Pokemon
-│   └── pokemon_type.py              # modèle Pydantic PokemonType
+│   ├── pokemon_type.py              # modèle Pydantic PokemonType
+│   └── evolution.py                 # modèle Pydantic EvolutionNode (arbre)
 ├── services/
-│   └── pokemon_service.py           # logique métier (scan, consultation, liste)
-├── repositories/
-│   ├── pokemon_repository.py        # requêtes SQL sur les Pokémon
-│   └── pokemon_type_repository.py   # cache des types en SQL
+│   ├── pokemon_service.py           # scan, consultation, liste, recherche
+│   ├── type_service.py              # traduction des types (cache)
+│   ├── evolution_service.py         # chaîne d'évolution
+│   ├── attack_service.py            # attaques d'un Pokémon
+│   └── stats_service.py             # statistiques
+├── repositories/                    # requêtes SQL (pokemon, types, évolutions, attaques)
 ├── clients/
-│   └── pokeapi.py                   # appels HTTP à PokéAPI
+│   └── pokeapi.py                   # appels HTTP à PokéAPI + petits outils de lecture
 ├── db/
 │   └── database.py                  # connexion SQLite
 └── requirements.txt                 # dépendances
@@ -144,6 +154,12 @@ TP_Web/
 - [x] 18.1 Statistique A : vue d'ensemble `/stats`
 - [x] 18.2 Statistique B : répartition par type `/stats/types`
 - [x] 18.3 Statistique C : records `/stats/records`
+- [x] 19 Recherche multicritère `/search` — commit `cb9824a`
+- [x] 20 Stockage de la chaîne d'évolution au scan — commit `6847466`
+- [x] 20.1 / 20.2 Table pivot `pokemon_evolutions` + script `fill_evolutions.py` — commit `e10d54e`
+- [x] 20.3 Route `/pokemons/{number}/evolutions` — commit `11e4110`
+- [x] Réorganisation : routes dans `routers/`, réglages dans `core/config.py`, services séparés (types, évolutions)
+- [x] 21.2 Tables `attacks` et `pokemon_attacks`, attaques enregistrées au scan
 
 
 ## commande terminal pour push sur github

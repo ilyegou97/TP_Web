@@ -1,12 +1,15 @@
-from repositories.pokemon_repository import count_pokemons, get_tallest, get_heaviest, get_highest_number
-from services.pokemon_service import list_pokemons
 from collections import defaultdict
+
+from core.config import GEN1_MAX
+from repositories.pokemon_repository import count_pokemons, get_heaviest, get_highest_number, get_tallest
+from services.pokemon_service import list_pokemons
+
 
 # Statistique A : vue d'ensemble du Pokédex
 def get_overview():
     discovered = count_pokemons()            # Pokémon enregistrés dans SQLite
-    remaining = 151 - discovered             # Pokémon encore inconnus
-    percentage = discovered / 151 * 100      # pourcentage de complétion
+    remaining = GEN1_MAX - discovered             # Pokémon encore inconnus
+    percentage = discovered / GEN1_MAX * 100      # pourcentage de complétion
 
     return {
         "discovered": discovered,

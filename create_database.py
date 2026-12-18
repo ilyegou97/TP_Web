@@ -1,6 +1,8 @@
 import sqlite3
 
-connection = sqlite3.connect("pokedex.db")
+from core.config import DATABASE_PATH
+
+connection = sqlite3.connect(DATABASE_PATH)
 cursor = connection.cursor()
 
 cursor.execute("""
@@ -39,6 +41,26 @@ cursor.execute("""
 
 # Ancienne version de la table (nom "evolutions", 4 colonnes) : remplacée par pokemon_evolutions
 cursor.execute("DROP TABLE IF EXISTS evolutions")
+
+# Question 21.2 : les attaques et la table pivot Pokémon <-> attaque
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS attacks (
+        id INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        name_fr TEXT NOT NULL,
+        type TEXT NOT NULL,
+        power INTEGER,
+        accuracy INTEGER,
+        pp INTEGER
+    )
+""")
+
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS pokemon_attacks (
+        pokemon_id INTEGER NOT NULL,
+        attack_id INTEGER NOT NULL
+    )
+""")
 
 connection.commit()
 connection.close()

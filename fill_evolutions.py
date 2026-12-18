@@ -5,7 +5,7 @@
 from clients.pokeapi import PokeApiError, get_species_from_api
 from repositories.evolution_repository import get_evolution_to, get_evolutions_from, save_evolutions
 from repositories.pokemon_repository import get_all_pokemons
-from services.pokemon_service import fetch_evolutions
+from services.evolution_service import fetch_evolutions
 
 total = 0
 
